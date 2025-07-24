@@ -22,6 +22,8 @@ router.get('/statuses', authMiddleware, ticketController.getAllStatuses);
 // @route   GET api/tickets/:id
 // @desc    Lấy chi tiết một ticket
 // @access  Private
+router.get('/:id/history', authMiddleware, ticketController.getTicketHistory);
+
 router.get('/:id', authMiddleware, ticketController.getTicketById);
 
 // @route   POST api/tickets
@@ -33,5 +35,14 @@ router.post('/', authMiddleware, ticketController.createTicket);
 // @desc    Cập nhật trạng thái ticket
 // @access  Private (chỉ Admin và Technician)
 router.put('/:id/status', authMiddleware, checkRole(['Admin', 'Technician']), ticketController.updateTicketStatus);
+
+
+//Học  thêm 
+
+router.patch('/:id/assign', authMiddleware, checkRole(['Admin','Manager']), ticketController.assignTechnician);
+
+
+router.delete('/:id', authMiddleware, checkRole(['Admin']), ticketController.deleteTicket);
+
 
 module.exports = router;

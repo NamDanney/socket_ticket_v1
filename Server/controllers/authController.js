@@ -49,6 +49,12 @@ exports.login = async (req, res) => {
       return res.status(401).json({ message: 'Tên đăng nhập/Email hoặc mật khẩu không đúng.' });
     }
 
+    // Học Thêm 
+     // **Kiểm tra trạng thái hoạt động**
+    if (user.is_active === 0 || user.is_active === false) {
+      return res.status(403).json({ message: 'Tài khoản đã bị ngừng hoạt động. Vui lòng liên hệ quản trị viên.' });
+    }
+
     // 2. So sánh mật khẩu
     const isMatch = await bcrypt.compare(password, user.password_hash);
     if (!isMatch) {

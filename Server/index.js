@@ -8,7 +8,14 @@ const authRoutes = require('./routes/authRoutes'); // Import auth routes
 const ticketRoutes = require('./routes/ticketRoutes'); // Import ticket routes
 const commentRoutes = require('./routes/commentRoutes'); // Import comment routes
 const notificationRoutes = require('./routes/notificationRoutes'); // Import notification routes
-
+const userRoutes = require('./routes/userRoutes'); // Import user routes  
+const reportRoutes = require('./routes/reportRoutes'); // Import report routes
+const departmentRoutes = require('./routes/departmentRoutes'); // Import department routes
+const technicianRoutes = require('./routes/technicianRoutes'); // Import technician routes
+const categoryRoutes = require('./routes/categoryRoutes'); // Import category routes
+const websocketSessionRoutes = require('./routes/websocketSessionRoutes'); // Import websocket session routes
+const customerRoutes = require('./routes/customerRoutes');
+const WebsocketSession = require('./models/websocketSessionModel');
 const app = express();
 const server = http.createServer(app); // TẠO SERVER HTTP
 
@@ -24,6 +31,8 @@ const io = new Server(server, {
 app.use(cors()); // Cho phép client kết nối tới
 app.use(express.json()); // Cho phép đọc body dạng JSON
 
+
+
 // Gắn io vào app để các controller có thể sử dụng
 app.set('socketio', io);
 
@@ -31,25 +40,21 @@ app.set('socketio', io);
 io.on('connection', (socket) => {
   console.log('Một người dùng đã kết nối:', socket.id);
 
-  // Lắng nghe sự kiện client gửi user_id để đăng ký nhận thông báo
-  socket.on('register_user', (userId) => {
+  // Khi client đăng ký user_id (sau khi đăng nhập)
+  socket.on('register_user', async (userId) => {
+    await WebsocketSession.createOrUpdate({ session_id: socket.id, user_id: userId, socket_id: socket.id });
     socket.join(`user_${userId}`);
     console.log(`User ${socket.id} đã đăng ký nhận thông báo cho user_id: ${userId}`);
   });
 
-  // Lắng nghe sự kiện khi người dùng tham gia vào phòng của một ticket
-  socket.on('join_ticket_room', (ticketId) => {
-    socket.join(`ticket_${ticketId}`);
-    console.log(`User ${socket.id} đã tham gia phòng ticket_${ticketId}`);
+  // Cập nhật last_activity mỗi khi có heartbeat từ client
+  socket.on('heartbeat', async () => {
+    await WebsocketSession.updateActivity(socket.id);
   });
 
-  // Lắng nghe sự kiện khi người dùng rời phòng
-  socket.on('leave_ticket_room', (ticketId) => {
-    socket.leave(`ticket_${ticketId}`);
-    console.log(`User ${socket.id} đã rời phòng ticket_${ticketId}`);
-  });
-
-  socket.on('disconnect', () => {
+  // Khi ngắt kết nối
+  socket.on('disconnect', async () => {
+    await WebsocketSession.deactivate(socket.id);
     console.log('Người dùng đã ngắt kết nối:', socket.id);
   });
 });
@@ -65,6 +70,13 @@ app.use('/api/auth', authRoutes);
 app.use('/api/tickets', ticketRoutes);
 app.use('/api/comments', commentRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/users', userRoutes); // Sử dụng user routes
+app.use('/api/reports', reportRoutes);
+app.use('/api/departments', departmentRoutes); // Sử dụng department routes
+app.use('/api/technicians', technicianRoutes); // Sử dụng technician routes
+app.use('/api/categories', categoryRoutes); // Sử dụng category routes
+app.use('/api/websocket-sessions', websocketSessionRoutes); // Sử dụng websocket session routes
+app.use('/api/customers', customerRoutes);
 
 const PORT = process.env.PORT || 5001;
 
