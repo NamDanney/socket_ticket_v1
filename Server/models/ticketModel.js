@@ -1,7 +1,40 @@
 const db = require('../config/db');
 
 const Ticket = {
-  // Lấy tất cả ticket với thông tin cơ bản
+  // // Lấy tất cả ticket với thông tin cơ bản
+  // getAll: async (user) => {
+  //   let sql = `
+  //     SELECT 
+  //       t.ticket_id, 
+  //       t.ticket_number, 
+  //       t.subject, 
+  //       t.priority, 
+  //       ts.status_name,
+  //       ts.color_code,
+  //       t.created_at
+  //     FROM tickets t
+  //     JOIN ticket_statuses ts ON t.status_id = ts.status_id
+  //   `;
+  //   const params = [];
+
+  //   // Nếu là Customer, chỉ lấy ticket của họ
+  //   if (user.role === 'Customer') {
+  //     sql += `
+  //       JOIN customers c ON t.customer_id = c.customer_id
+  //       WHERE c.user_id = ?
+  //     `;
+  //     params.push(user.id);
+  //   }
+
+  //   sql += ' ORDER BY t.created_at DESC';
+    
+  //   const [rows] = await db.query(sql, params);
+  //   return rows;
+  // },
+
+
+  // Học update get All
+   // Lấy tất cả ticket với thông tin đầy đủ cho admin/manager
   getAll: async (user) => {
     let sql = `
       SELECT 
@@ -11,17 +44,25 @@ const Ticket = {
         t.priority, 
         ts.status_name,
         ts.color_code,
-        t.created_at
+        t.created_at,
+        cust_user.full_name AS customer_name,
+        cust_user.email AS customer_email,
+        tech_user.full_name AS technician_name,
+        tech_user.email AS technician_email,
+        tech_info.user_id AS technician_user_id
       FROM tickets t
       JOIN ticket_statuses ts ON t.status_id = ts.status_id
+      JOIN customers cust_info ON t.customer_id = cust_info.customer_id
+      JOIN users cust_user ON cust_info.user_id = cust_user.user_id
+      LEFT JOIN technicians tech_info ON t.assigned_technician_id = tech_info.technician_id
+      LEFT JOIN users tech_user ON tech_info.user_id = tech_user.user_id
     `;
     const params = [];
 
     // Nếu là Customer, chỉ lấy ticket của họ
     if (user.role === 'Customer') {
       sql += `
-        JOIN customers c ON t.customer_id = c.customer_id
-        WHERE c.user_id = ?
+        WHERE cust_user.user_id = ?
       `;
       params.push(user.id);
     }

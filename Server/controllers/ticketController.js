@@ -120,3 +120,73 @@ exports.createTicket = async (req, res) => {
     res.status(500).json({ message: 'Lỗi máy chủ nội bộ' });
   }
 };
+// Học Thêm 
+//Phân công kỹ thuật viên cho ticket
+exports.assignTechnician = async (req, res) => {
+  try {
+    const { id } = req.params;
+    let { technician_id } = req.body; // Thực tế là user_id của technician
+
+    // Tìm technician_id từ user_id
+    const [rows] = await db.query('SELECT technician_id FROM technicians WHERE user_id = ?', [technician_id]);
+    if (rows.length === 0) {
+      console.error('Không tìm thấy kỹ thuật viên phù hợp:', technician_id);
+      return res.status(400).json({ message: 'Không tìm thấy kỹ thuật viên phù hợp.' });
+    }
+    const realTechnicianId = rows[0].technician_id;
+
+    // Lấy giá trị cũ trước khi update (nếu muốn)
+    const [oldRows] = await db.query('SELECT assigned_technician_id FROM tickets WHERE ticket_id = ?', [id]);
+    const oldTechnicianId = oldRows.length > 0 ? oldRows[0].assigned_technician_id : null;
+
+    await db.query('UPDATE tickets SET assigned_technician_id = ? WHERE ticket_id = ?', [realTechnicianId, id]);
+
+    // Ghi log lịch sử phân công kỹ thuật viên
+    await db.query(
+      'INSERT INTO ticket_history (ticket_id, changed_by, field_name, old_value, new_value, change_reason, created_at) VALUES (?, ?, ?, ?, ?, ?, NOW())',
+      [
+        id,
+        req.user.id,
+        'assigned_technician_id',
+        oldTechnicianId,
+        realTechnicianId,
+        'Phân công kỹ thuật viên'
+      ]
+    );
+
+    // Phát sự kiện realtime
+    const io = req.app.get('socketio');
+    io.emit('ticket_assigned', { ticket_id: id, technician_id: realTechnicianId });
+    res.json({ message: 'Phân công kỹ thuật viên thành công.' });
+  } catch (error) {
+    console.error('Lỗi phân công kỹ thuật viên:', error);
+    res.status(500).json({ message: 'Lỗi máy chủ nội bộ' });
+  }
+};
+
+exports.getTicketHistory = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const [rows] = await db.query('SELECT * FROM ticket_history WHERE ticket_id = ? ORDER BY created_at DESC', [id]);
+    res.json(rows);
+  } catch (error) {
+    res.status(500).json({ message: 'Lỗi máy chủ nội bộ' });
+  }
+};
+
+exports.deleteTicket = async (req, res) => {
+  try {
+    const { id } = req.params;
+    // Xóa lịch sử, bình luận, file đính kèm liên quan trước (nếu có)
+    await db.query('DELETE FROM ticket_history WHERE ticket_id = ?', [id]);
+    await db.query('DELETE FROM ticket_comments WHERE ticket_id = ?', [id]);
+    await db.query('DELETE FROM ticket_attachments WHERE ticket_id = ?', [id]);
+    await db.query('DELETE FROM notifications WHERE ticket_id = ?', [id]);
+    await db.query('DELETE FROM ticket_sla WHERE ticket_id = ?', [id]);
+    // Xóa ticket
+    await db.query('DELETE FROM tickets WHERE ticket_id = ?', [id]);
+    res.json({ message: 'Xóa ticket thành công.' });
+  } catch (error) {
+    res.status(500).json({ message: 'Lỗi máy chủ nội bộ' });
+  }
+};
