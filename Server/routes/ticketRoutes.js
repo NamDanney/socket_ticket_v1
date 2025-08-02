@@ -19,30 +19,33 @@ router.get('/categories', authMiddleware, ticketController.getAllCategories);
 // @access  Private
 router.get('/statuses', authMiddleware, ticketController.getAllStatuses);
 
+// Thêm route mới này
+router.get('/unassigned', authMiddleware, checkRole(['Admin']), ticketController.getUnassignedTickets);
+
 // @route   GET api/tickets/:id
 // @desc    Lấy chi tiết một ticket
 // @access  Private
 router.get('/:id/history', authMiddleware, ticketController.getTicketHistory);
-
 router.get('/:id', authMiddleware, ticketController.getTicketById);
 
 // @route   POST api/tickets
 // @desc    Tạo một ticket mới
 // @access  Private (chỉ Customer)
-router.post('/', authMiddleware, ticketController.createTicket);
+router.post('/', authMiddleware, checkRole(['Customer']), ticketController.createTicket);
 
 // @route   PUT api/tickets/:id/status
 // @desc    Cập nhật trạng thái ticket
 // @access  Private (chỉ Admin và Technician)
 router.put('/:id/status', authMiddleware, checkRole(['Admin', 'Technician']), ticketController.updateTicketStatus);
 
+// @route   PATCH api/tickets/:id/assign
+// @desc    Gán technician cho ticket
+// @access  Private (chỉ Admin và Manager)
+router.patch('/:id/assign', authMiddleware, checkRole(['Admin', 'Manager']), ticketController.assignTechnician);
 
-//Học  thêm 
-
-router.patch('/:id/assign', authMiddleware, checkRole(['Admin','Manager']), ticketController.assignTechnician);
-
-
+// @route   DELETE api/tickets/:id
+// @desc    Xóa một ticket
+// @access  Private (chỉ Admin)
 router.delete('/:id', authMiddleware, checkRole(['Admin']), ticketController.deleteTicket);
-
 
 module.exports = router;

@@ -24,6 +24,21 @@ const User = {
     const sql = 'SELECT * FROM users WHERE user_id = ?';
     const [rows] = await db.query(sql, [id]);
     return rows[0];
+  },
+
+  // Tạo một người dùng mới
+  create: async (newUser, connection = db) => { // Chấp nhận một connection tùy chọn
+    const { username, email, password_hash, full_name } = newUser;
+    const sql = 'INSERT INTO users (username, email, password_hash, full_name) VALUES (?, ?, ?, ?)';
+    const [result] = await connection.query(sql, [username, email, password_hash, full_name]);
+    return result.insertId;
+  },
+
+  // Tìm user bằng ID
+  findById: async (id) => {
+    const sql = 'SELECT * FROM users WHERE user_id = ?';
+    const [rows] = await db.query(sql, [id]);
+    return rows[0];
   }
 };
 

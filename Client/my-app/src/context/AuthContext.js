@@ -1,67 +1,15 @@
-// import React, { createContext, useState, useEffect } from 'react';
-// import authService from '../api/authService';
-
-// const AuthContext = createContext();
-
-// export const AuthProvider = ({ children }) => {
-//   const [user, setUser] = useState(null);
-//   const [token, setToken] = useState(localStorage.getItem('token'));
-//   const [isAuthenticated, setIsAuthenticated] = useState(false);
-//   const [isLoading, setIsLoading] = useState(true);
-
-//   useEffect(() => {
-//     const storedToken = localStorage.getItem('token');
-//     const storedUser = localStorage.getItem('user');
-//     if (storedToken && storedUser) {
-//       setToken(storedToken);
-//       setUser(JSON.parse(storedUser));
-//       setIsAuthenticated(true);
-//     }
-//     setIsLoading(false);
-//   }, []);
-
-//   const login = async (identifier, password) => {
-//     const response = await authService.login(identifier, password);
-//     const { token, user } = response.data; 
-//     localStorage.setItem('token', token);
-//     localStorage.setItem('user', JSON.stringify(user));
-//     setToken(token);
-//     setUser(user);
-//     setIsAuthenticated(true);
-//   };
-
-//   const register = async (username, email, password, fullName) => {
-//     await authService.register(username, email, password, fullName);
-//   };
-
-//   const logout = () => {
-//     localStorage.removeItem('token');
-//     localStorage.removeItem('user');
-//     setToken(null);
-//     setUser(null);
-//     setIsAuthenticated(false);
-//   };
-
-//   return (
-//     <AuthContext.Provider
-//       value={{ user, token, isAuthenticated, isLoading, login, register, logout }}
-//     >
-//       {children}
-//     </AuthContext.Provider>
-//   );
-// };
-
-// export default AuthContext;
-
-
-
-import React, { createContext, useState, useEffect } from 'react';
+import React, { createContext, useState, useEffect, useContext } from 'react';
 import authService from '../api/authService';
 import axios from 'axios';
-import { useContext } from 'react';
+// import { useContext } from 'react'; // Dòng này không cần thiết nữa
 import SocketContext from './SocketContext';
 
 const AuthContext = createContext();
+
+// Custom hook để dễ dàng sử dụng context
+export const useAuth = () => {
+  return useContext(AuthContext);
+};
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
@@ -69,6 +17,12 @@ export const AuthProvider = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const { socket } = useContext(SocketContext);
+
+  const updateUserContext = (newUserData) => {
+    const updatedUser = { ...user, ...newUserData };
+    setUser(updatedUser);
+    localStorage.setItem('user', JSON.stringify(updatedUser));
+  };
 
   // Polling kiểm tra trạng thái hoạt động mỗi 15 giây
   useEffect(() => {
@@ -118,10 +72,6 @@ export const AuthProvider = ({ children }) => {
     setIsAuthenticated(true);
   };
 
-  const register = async (username, email, password, fullName) => {
-    await authService.register(username, email, password, fullName);
-  };
-
   const logout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
@@ -149,9 +99,15 @@ export const AuthProvider = ({ children }) => {
 }, [isAuthenticated, user, socket]);
 
   return (
-    <AuthContext.Provider
-      value={{ user, token, isAuthenticated, isLoading, login, register, logout }}
-    >
+    <AuthContext.Provider value={{ 
+      user, 
+      token, 
+      isAuthenticated, 
+      isLoading, 
+      login, 
+      logout, 
+      updateUserContext // Thêm hàm vào context
+    }}>
       {children}
     </AuthContext.Provider>
   );

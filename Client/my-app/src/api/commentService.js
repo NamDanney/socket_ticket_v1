@@ -10,10 +10,11 @@ const getCommentsByTicketId = (ticketId, token) => {
   });
 };
 
-const createComment = (ticketId, commentText, token) => {
-  return axios.post(`${API_URL}/ticket/${ticketId}`, { comment_text: commentText }, {
+const createComment = (ticketId, formData, token) => {
+  return axios.post(`${API_URL}/ticket/${ticketId}`, formData, {
     headers: {
       Authorization: `Bearer ${token}`,
+      // 'Content-Type': 'multipart/form-data' sẽ được axios tự động thiết lập
     },
   });
 };
@@ -21,6 +22,19 @@ const createComment = (ticketId, commentText, token) => {
 const commentService = {
   getCommentsByTicketId,
   createComment,
+
+  deleteComment: (commentId, token) => {
+    return axios.delete(`${API_URL}/${commentId}`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+  },
+
+  // Xóa lịch sử trò chuyện cho người dùng hiện tại
+  clearChatHistoryForUser: (ticketId, token) => {
+    return axios.post(`${API_URL}/ticket/${ticketId}/clear`, {}, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+  }
 };
 
 export default commentService;

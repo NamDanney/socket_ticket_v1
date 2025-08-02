@@ -1,0 +1,156 @@
+.ticket-link {
+  text-decoration: none;
+}
+
+.ticket-link:hover {
+  text-decoration: underline;
+}
+
+.priority-low {
+  background-color: #6c757d;
+  color: white;
+}
+
+.priority-normal {
+  background-color: #0d6efd;
+  color: white;
+}
+
+.priority-high {
+  background-color: #ffc107;
+  color: #000;
+}
+
+.priority-critical {
+  background-color: #dc3545;
+  color: white;
+}
+
+.dashboard-container {
+    background-color: #f8f9fa;
+    min-height: 100%; /* Đảm bảo nó lấp đầy không gian */
+    width: 100%;
+    padding: 2rem; /* Thêm padding ở đây */
+}
+
+.stat-card {
+    border: none;
+    border-radius: 12px;
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1) !important;
+}
+
+.stat-card .card-body {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.stat-card-icon {
+    font-size: 2.5rem;
+    padding: 1rem;
+    border-radius: 50%;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+}
+
+.stat-card-content h6 {
+    color: #6c757d;
+    font-weight: 500;
+}
+
+.stat-card-content .stat-number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #343a40;
+}
+
+.tickets-table-card {
+    border: none;
+    border-radius: 12px;
+}
+
+.table-hover tbody tr:hover {
+    background-color: #f1f3f5;
+}
+
+.table th {
+    font-weight: 600;
+    color: #495057;
+    border-bottom-width: 1px;
+    white-space: nowrap;
+}
+
+.table td {
+    vertical-align: middle;
+}
+
+.ticket-link {
+    font-weight: 600;
+    text-decoration: none;
+    color: #2c3e50;
+}
+
+.ticket-link:hover {
+    color: #0d6efd;
+    text-decoration: underline;
+}
+
+.priority-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.4em 0.8em;
+    border-radius: 20px;
+    text-transform: capitalize;
+    color: #fff;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    font-weight: 500;
+    font-size: 0.8rem;
+    background-color: var(--status-bg-color, #f1f3f5);
+    color: var(--status-color, #495057);
+}
+
+.status-badge::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--status-color, #495057);
+}
+
+/* Kiểu dáng cho các nút lọc */
+.priority-filter-group .btn {
+    border-radius: 20px;
+    font-weight: 500;
+    padding: 0.4rem 1rem;
+    font-size: 0.9rem;
+    transition: all 0.2s ease-in-out;
+}
+
+.priority-filter-group .btn.active {
+    color: #fff !important;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    transform: translateY(-2px);
+}
+
+.search-input {
+    max-width: 350px;
+}

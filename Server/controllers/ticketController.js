@@ -1,10 +1,10 @@
 const Ticket = require('../models/ticketModel');
-const db = require('../config/db'); // Import db để truy vấn bảng customers
+const SlaPolicy = require('../models/slaModel'); 
+const db = require('../config/db'); 
 
 // Lấy tất cả tickets
 exports.getAllTickets = async (req, res) => {
   try {
-    // Truyền thông tin user vào model để lọc
     const tickets = await Ticket.getAll(req.user);
     res.json(tickets);
   } catch (error) {
@@ -57,6 +57,13 @@ exports.updateTicketStatus = async (req, res) => {
 
     await Ticket.updateStatus(id, status_id);
 
+    // --- CẬP NHẬT SLA KHI ĐÓNG TICKET (ĐÂY LÀ VỊ TRÍ ĐÚNG) ---
+    const [statusRows] = await db.query('SELECT is_closed FROM ticket_statuses WHERE status_id = ?', [status_id]);
+    if (statusRows.length > 0 && statusRows[0].is_closed) {
+      await db.query('UPDATE ticket_sla SET resolved_at = NOW() WHERE ticket_id = ? AND resolved_at IS NULL', [id]);
+    }
+    // --- KẾT THÚC CẬP NHẬT SLA ---
+
     // Lấy thông tin chi tiết đã cập nhật để phát sự kiện
     const updatedTicketForDetail = await Ticket.getById(id);
     const updatedTicketForDashboard = await Ticket.getDashboardDetailsById(id);
@@ -67,7 +74,7 @@ exports.updateTicketStatus = async (req, res) => {
     io.to(`ticket_${id}`).emit('ticket_status_updated', updatedTicketForDetail);
     // Gửi đến tất cả mọi người để cập nhật dashboard
     io.emit('ticket_list_updated', updatedTicketForDashboard);
-
+    
     res.json({ message: 'Cập nhật trạng thái thành công.' });
   } catch (error) {
     console.error('Lỗi khi cập nhật trạng thái ticket:', error);
@@ -81,12 +88,13 @@ exports.createTicket = async (req, res) => {
     const { subject, description, category_id, priority } = req.body;
     const userId = req.user.id; // Lấy user_id từ middleware xác thực
 
-    // 1. Tìm customer_id tương ứng với user_id
-    const [customerRows] = await db.query('SELECT customer_id FROM customers WHERE user_id = ?', [userId]);
+    // 1. Tìm customer_id và subscription_type tương ứng với user_id
+    const [customerRows] = await db.query('SELECT customer_id, subscription_type FROM customers WHERE user_id = ?', [userId]);
     if (customerRows.length === 0) {
       return res.status(403).json({ message: 'Người dùng này không phải là khách hàng và không thể tạo ticket.' });
     }
     const customer_id = customerRows[0].customer_id;
+    const customer_type = customerRows[0].subscription_type;
 
     // 2. Tạo một mã ticket duy nhất (ví dụ: TKT-20240521-XXXX)
     const date = new Date();
@@ -105,6 +113,27 @@ exports.createTicket = async (req, res) => {
     };
 
     const ticketId = await Ticket.create(newTicket);
+
+    // --- LOGIC ÁP DỤNG SLA ---
+    try {
+      const ticketPriority = priority || 'normal';
+      const matchedPolicy = await SlaPolicy.findMatch(customer_type, ticketPriority);
+
+      if (matchedPolicy) {
+        const now = new Date();
+        const responseDue = new Date(now.getTime() + matchedPolicy.response_time_hours * 60 * 60 * 1000);
+        const resolutionDue = new Date(now.getTime() + matchedPolicy.resolution_time_hours * 60 * 60 * 1000);
+
+        await db.query(
+          'INSERT INTO ticket_sla (ticket_id, sla_id, response_due, resolution_due) VALUES (?, ?, ?, ?)',
+          [ticketId, matchedPolicy.sla_id, responseDue, resolutionDue]
+        );
+      }
+    } catch (slaError) {
+      console.error(`Lỗi khi áp dụng SLA cho ticket ${ticketId}:`, slaError);
+      // Không block quá trình tạo ticket, chỉ log lỗi
+    }
+    // --- KẾT THÚC LOGIC SLA ---
     
     // Lấy thông tin chi tiết của ticket vừa tạo
     const newTicketDetails = await Ticket.getDashboardDetailsById(ticketId);
@@ -187,6 +216,26 @@ exports.deleteTicket = async (req, res) => {
     await db.query('DELETE FROM tickets WHERE ticket_id = ?', [id]);
     res.json({ message: 'Xóa ticket thành công.' });
   } catch (error) {
+    res.status(500).json({ message: 'Lỗi máy chủ nội bộ' });
+  }
+};
+
+// Thêm hàm mới này
+exports.getUnassignedTickets = async (req, res) => {
+  try {
+    const sql = `
+      SELECT t.ticket_id, t.subject, t.created_at, u.full_name as customer_name
+      FROM tickets t
+      JOIN customers c ON t.customer_id = c.customer_id
+      JOIN users u ON c.user_id = u.user_id
+      WHERE t.assigned_technician_id IS NULL
+      ORDER BY t.created_at DESC
+      LIMIT 5
+    `;
+    const [tickets] = await db.query(sql);
+    res.json(tickets);
+  } catch (error) {
+    console.error('Lỗi khi lấy ticket chưa phân công:', error);
     res.status(500).json({ message: 'Lỗi máy chủ nội bộ' });
   }
 };

@@ -2,25 +2,24 @@ import axios from 'axios';
 
 const API_URL = 'http://localhost:5001/api/auth';
 
-const register = (username, email, password, fullName) => {
-  return axios.post(`${API_URL}/register`, {
-    username,
-    email,
-    password,
-    full_name: fullName,
-  });
+const login = (identifier, password) => {
+  return axios.post(`${API_URL}/login`, { identifier, password });
 };
 
-const login = (identifier, password) => {
-  return axios.post(`${API_URL}/login`, {
-    identifier,
-    password,
-  });
+// Gửi yêu cầu OTP
+const sendOtp = (userData) => {
+  return axios.post(`${API_URL}/register/send-otp`, userData);
+};
+
+// Gửi thông tin và OTP để hoàn tất đăng ký
+const register = (userDataWithOtp) => {
+  return axios.post(`${API_URL}/register`, userDataWithOtp);
 };
 
 const authService = {
-  register,
   login,
+  sendOtp,
+  register,
 };
 
 export default authService;

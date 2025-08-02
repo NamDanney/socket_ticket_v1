@@ -2,8 +2,13 @@ const express = require('express');
 const router = express.Router();
 const authController = require('../controllers/authController');
 
+// @route   POST api/auth/register/send-otp
+// @desc    Gửi OTP đăng ký người dùng mới
+// @access  Public
+router.post('/register/send-otp', authController.sendRegistrationOtp);
+
 // @route   POST api/auth/register
-// @desc    Đăng ký người dùng mới
+// @desc    Xác thực và đăng ký người dùng mới
 // @access  Public
 router.post('/register', authController.register);
 

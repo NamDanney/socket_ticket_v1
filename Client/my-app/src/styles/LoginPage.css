@@ -1,0 +1,132 @@
+.login-page-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 1rem;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 900px; /* Tăng chiều rộng cho layout 2 cột */
+  border-radius: 1rem;
+  overflow: hidden;
+  border: none;
+}
+
+.login-form-section {
+  padding: 3rem;
+}
+
+/* Phần branding được thiết kế lại */
+.login-branding-section {
+  background-color: #2c3e50; 
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 3rem;
+  text-align: center;
+}
+
+.login-branding-section .icon {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+  color: #1abc9c; /* Màu nhấn phụ trong Navbar */
+}
+
+.login-branding-section h2 {
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.login-form-section .form-control {
+  height: 50px;
+  border-radius: 0.5rem;
+}
+
+.login-form-section .btn-login {
+  height: 50px;
+  font-weight: 600;
+  border-radius: 0.5rem;
+  background-color: #2c3e50;
+  border-color: #2c3e50;
+  color: white;
+}
+
+.login-form-section .btn-login:hover {
+  background-color: #1a252f;
+  border-color: #1a252f;
+}
+
+.input-group-text {
+  background-color: #e9ecef;
+  border: 1px solid #ced4da;
+}
+
+.password-toggle-btn {
+  cursor: pointer;
+}
+
+.login-link {
+  font-weight: 500;
+  color: #2c3e50; /* Cập nhật màu */
+  text-decoration: none;
+  transition: all 0.2s ease-in-out;
+}
+
+.login-link:hover {
+  color: #1a252f; /* Màu đậm hơn khi hover */
+  text-decoration: underline;
+}
+
+/* --- CSS MỚI CHO MODAL THÔNG BÁO THÀNH CÔNG --- */
+.success-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1100;
+  backdrop-filter: blur(5px);
+}
+
+.success-modal-content {
+  background: white;
+  padding: 2.5rem;
+  border-radius: 1rem;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  animation: zoomIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.success-icon {
+  font-size: 4rem;
+  color: #28a745;
+  margin-bottom: 1rem;
+}
+
+.login-card.blurred {
+  filter: blur(5px);
+  transition: filter 0.3s ease-in-out;
+}
+
+@keyframes zoomIn {
+  from { transform: scale(0.7); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+/* --- KẾT THÚC CSS MỚI --- */
+
+@media (max-width: 767.98px) {
+  .login-branding-section {
+    display: none; /* Ẩn phần branding trên di động */
+  }
+  .login-form-section {
+    padding: 2rem;
+  }
+}

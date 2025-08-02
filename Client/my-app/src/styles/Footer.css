@@ -1,0 +1,172 @@
+/* ===== FOOTER STYLING ===== */
+.site-footer {
+    background: #2c3e50;
+    color: #ecf0f1;
+    padding: 2rem 0 1rem;
+    margin-top: auto;
+}
+
+/* Footer sections */
+.footer-section {
+    height: 100%;
+}
+
+.footer-title {
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+}
+
+.footer-subtitle {
+    color: #bdc3c7;
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.footer-description {
+    color: #95a5a6;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+}
+
+/* Contact info */
+.footer-contact p {
+    color: #bdc3c7;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.footer-contact i {
+    color: #3498db;
+    width: 16px;
+}
+
+/* Footer links */
+.footer-links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.footer-links li {
+    margin-bottom: 0.5rem;
+}
+
+.footer-links a {
+    color: #95a5a6;
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: color 0.3s ease;
+}
+
+.footer-links a:hover {
+    color: #3498db;
+}
+
+.footer-links .disabled-link {
+    color: #7f8c8d;
+    font-size: 0.9rem;
+    cursor: default;
+}
+
+/* System status */
+.system-status {
+    margin-bottom: 1rem;
+}
+
+.status-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.5rem;
+    font-size: 0.85rem;
+    color: #95a5a6;
+}
+
+.status-indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 0.5rem;
+    display: inline-block;
+}
+
+.status-indicator.online {
+    background-color: #2ecc71;
+}
+
+.status-indicator.offline {
+    background-color: #e74c3c;
+}
+
+/* Footer divider */
+.footer-divider {
+    border: none;
+    height: 1px;
+    background: #34495e;
+    margin: 1.5rem 0 1rem;
+}
+
+/* Copyright section */
+.copyright-text {
+    color: #95a5a6;
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.version-text {
+    color: #7f8c8d;
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .site-footer {
+        padding: 1.5rem 0 1rem;
+    }
+    
+    .footer-title {
+        font-size: 1.1rem;
+    }
+    
+    .footer-subtitle {
+        font-size: 0.9rem;
+    }
+    
+    .footer-section {
+        margin-bottom: 1.5rem;
+    }
+    
+    .footer-description {
+        font-size: 0.85rem;
+    }
+    
+    .copyright-text {
+        text-align: center;
+        font-size: 0.85rem;
+    }
+    
+    .version-text {
+        text-align: center;
+        margin-top: 0.5rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .site-footer {
+        padding: 1rem 0;
+    }
+    
+    .footer-section {
+        margin-bottom: 1rem;
+    }
+}

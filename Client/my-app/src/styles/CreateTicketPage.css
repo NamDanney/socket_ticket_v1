@@ -1,0 +1,76 @@
+.create-ticket-container {
+  background-color: #f8f9fa;
+  padding: 2rem;
+  min-height: calc(100vh - 128px); /* Giả sử Navbar + Footer cao 128px */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.create-ticket-card {
+  width: 100%;
+  max-width: 800px;
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+}
+
+.create-ticket-card .card-header {
+  background: linear-gradient(135deg, #2c3e50, #34495e);
+  color: white;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+  padding: 1.5rem;
+  border-bottom: none;
+}
+
+.create-ticket-card .card-header h2 {
+  margin-bottom: 0.25rem;
+  font-weight: 700;
+}
+
+.create-ticket-card .card-body {
+  padding: 2.5rem;
+}
+
+.form-group label {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: #495057;
+}
+
+.form-control, .form-select {
+  height: 50px;
+  border-radius: 8px;
+  border: 1px solid #ced4da;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: #0d6efd;
+  box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+textarea.form-control {
+  height: auto;
+  min-height: 150px;
+}
+
+.btn-submit-ticket {
+  height: 50px;
+  font-weight: 600;
+  border-radius: 8px;
+  font-size: 1.1rem;
+  transition: all 0.2s ease;
+}
+
+.btn-submit-ticket:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}

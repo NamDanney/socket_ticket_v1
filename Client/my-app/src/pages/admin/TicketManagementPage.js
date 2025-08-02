@@ -1,9 +1,8 @@
-import React, { useEffect, useState, useContext } from 'react';
+import React, { useEffect, useState, useContext, useCallback } from 'react';
 import AuthContext from '../../context/AuthContext';
 import SocketContext from '../../context/SocketContext';
 import axios from 'axios';
-import AdminSidebar from '../../components/admin/AdminSidebar';
-import AdminHeader from '../../components/admin/AdminHeader';
+import AdminLayout from '../../components/admin/AdminLayout'; // Sửa import
 import { Link } from 'react-router-dom';
 
 const API_TICKETS = 'http://localhost:5001/api/tickets';
@@ -21,12 +20,12 @@ const TicketManagementPage = () => {
   const [search, setSearch] = useState('');
 
   // Hàm load lại danh sách ticket
-  const fetchTickets = () => {
+  const fetchTickets = useCallback(() => {
     if (token) {
       axios.get(API_TICKETS, { headers: { Authorization: `Bearer ${token}` } })
         .then(res => setTickets(res.data));
     }
-  };
+  }, [token]);
 
   useEffect(() => {
     fetchTickets();
@@ -35,7 +34,7 @@ const TicketManagementPage = () => {
       axios.get(`${API_USERS}?role=Technician`, { headers: { Authorization: `Bearer ${token}` } })
         .then(res => setTechnicians(res.data.filter(u => u.role_name === 'Technician')));
     }
-  }, [token, message]);
+  }, [token, message, fetchTickets]);
 
   // Phân công kỹ thuật viên
   const handleAssignTechnician = async (ticketId, technicianId) => {
@@ -60,7 +59,7 @@ const TicketManagementPage = () => {
     return () => {
       socket.off('ticket_assigned', handleTicketAssigned);
     };
-  }, [socket, token]);
+  }, [socket, token, fetchTickets]);
 
   // Xem lịch sử thay đổi ticket
   const handleShowHistory = async (ticket) => {
@@ -97,149 +96,143 @@ const TicketManagementPage = () => {
   );
 
   return (
-    <div className="d-flex flex-column flex-md-row" style={{ minHeight: '100vh', background: '#f8f9fa' }}>
-      <AdminSidebar user={user} />
-      <div className="flex-grow-1">
-        <AdminHeader user={user} />
-        <main className="container-fluid py-4">
-          <div className="card shadow mb-4">
-            <div className="card-header bg-primary text-white d-flex align-items-center justify-content-between">
-              <h4 className="mb-0">Quản lý Ticket</h4>
-              <span className="badge bg-info fs-6">{filteredTickets.length} tickets</span>
-            </div>
-            <div className="card-body">
-              <div className="mb-3">
-                <input
-                  type="text"
-                  className="form-control"
-                  placeholder="Tìm kiếm theo mã ticket hoặc tiêu đề..."
-                  value={search}
-                  onChange={e => setSearch(e.target.value)}
-                  style={{ maxWidth: 350, display: 'inline-block' }}
-                />
+    <AdminLayout user={user}>
+      <div className="card shadow mb-4">
+        <div className="card-header bg-primary text-white d-flex align-items-center justify-content-between">
+          <h4 className="mb-0">Quản lý Ticket</h4>
+          <span className="badge bg-info fs-6">{filteredTickets.length} tickets</span>
+        </div>
+        <div className="card-body">
+          <div className="mb-3">
+            <input
+              type="text"
+              className="form-control"
+              placeholder="Tìm kiếm theo mã ticket hoặc tiêu đề..."
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              style={{ maxWidth: 350, display: 'inline-block' }}
+            />
+          </div>
+          {message && <div className="alert alert-info">{message}</div>}
+          <div className="table-responsive">
+            <table className="table table-hover table-bordered align-middle" style={{ minWidth: 1000 }}>
+              <thead className="table-light">
+                <tr>
+                  <th>Mã Ticket</th>
+                  <th>Tiêu đề</th>
+                  <th>Khách hàng</th>
+                  <th>Trạng thái</th>
+                  <th>Kỹ thuật viên</th>
+                  <th>Email KTV</th>
+                  <th>Ngày tạo</th>
+                  <th>Phân công</th>
+                  <th colSpan={2} className="text-center">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredTickets.map(ticket => (
+                  <tr key={ticket.ticket_id}>
+                    <td>
+                      <span className="badge bg-secondary">{ticket.ticket_number}</span>
+                    </td>
+                    <td>{ticket.subject}</td>
+                    <td>
+                      <span className="badge bg-success">{ticket.customer_name || ''}</span>
+                    </td>
+                    <td>
+                      <span className="badge" style={{ background: ticket.color_code, color: '#fff' }}>
+                        {ticket.status_name}
+                      </span>
+                    </td>
+                    <td>
+                      <span className={`badge ${ticket.technician_name ? 'bg-primary' : 'bg-warning text-dark'}`}>
+                        {ticket.technician_name || 'Chưa gán'}
+                      </span>
+                    </td>
+                    <td>{ticket.technician_email || ''}</td>
+                    <td>{new Date(ticket.created_at).toLocaleString()}</td>
+                    <td>
+                      <select
+                        className="form-select form-select-sm"
+                        value={ticket.technician_user_id || ''}
+                        onChange={e => handleAssignTechnician(ticket.ticket_id, e.target.value)}
+                      >
+                        <option value="">Chọn kỹ thuật viên</option>
+                        {technicians.map(tech => (
+                          <option key={tech.user_id} value={tech.user_id}>{tech.full_name}</option>
+                        ))}
+                      </select>
+                    </td>
+                    <td className="text-center">
+                      <Link to={`/ticket/${ticket.ticket_id}`} className="btn btn-sm btn-info me-1 mb-1">
+                        <i className="bi bi-eye"></i> Xem
+                      </Link>
+                      <button className="btn btn-sm btn-secondary me-1 mb-1" onClick={() => handleShowHistory(ticket)}>
+                        <i className="bi bi-clock-history"></i> Lịch sử
+                      </button>
+                      <button
+                        className="btn btn-sm btn-danger mb-1"
+                        onClick={() => handleDeleteTicket(ticket.ticket_id)}
+                      >
+                        <i className="bi bi-trash"></i> Xóa
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      {/* Modal hiển thị lịch sử thay đổi */}
+      {showHistory && (
+        <div className="modal show d-block" tabIndex="-1" style={{ background: 'rgba(0,0,0,0.3)' }}>
+          <div className="modal-dialog modal-lg modal-dialog-centered">
+            <div className="modal-content border-0 shadow">
+              <div className="modal-header bg-info text-white">
+                <h5 className="modal-title">
+                  Lịch sử thay đổi Ticket: <span className="badge bg-secondary">{historyTicket?.ticket_number}</span>
+                </h5>
+                <button type="button" className="btn-close" onClick={() => setShowHistory(false)}></button>
               </div>
-              {message && <div className="alert alert-info">{message}</div>}
-              <div className="table-responsive">
-                <table className="table table-hover table-bordered align-middle" style={{ minWidth: 1000 }}>
-                  <thead className="table-light">
-                    <tr>
-                      <th>Mã Ticket</th>
-                      <th>Tiêu đề</th>
-                      <th>Khách hàng</th>
-                      <th>Trạng thái</th>
-                      <th>Kỹ thuật viên</th>
-                      <th>Email KTV</th>
-                      <th>Ngày tạo</th>
-                      <th>Phân công</th>
-                      <th colSpan={2} className="text-center">Thao tác</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredTickets.map(ticket => (
-                      <tr key={ticket.ticket_id}>
-                        <td>
-                          <span className="badge bg-secondary">{ticket.ticket_number}</span>
-                        </td>
-                        <td>{ticket.subject}</td>
-                        <td>
-                          <span className="badge bg-success">{ticket.customer_name || ''}</span>
-                        </td>
-                        <td>
-                          <span className="badge" style={{ background: ticket.color_code, color: '#fff' }}>
-                            {ticket.status_name}
-                          </span>
-                        </td>
-                        <td>
-                          <span className={`badge ${ticket.technician_name ? 'bg-primary' : 'bg-warning text-dark'}`}>
-                            {ticket.technician_name || 'Chưa gán'}
-                          </span>
-                        </td>
-                        <td>{ticket.technician_email || ''}</td>
-                        <td>{new Date(ticket.created_at).toLocaleString()}</td>
-                        <td>
-                          <select
-                            className="form-select form-select-sm"
-                            value={ticket.technician_user_id || ''}
-                            onChange={e => handleAssignTechnician(ticket.ticket_id, e.target.value)}
-                          >
-                            <option value="">Chọn kỹ thuật viên</option>
-                            {technicians.map(tech => (
-                              <option key={tech.user_id} value={tech.user_id}>{tech.full_name}</option>
-                            ))}
-                          </select>
-                        </td>
-                        <td className="text-center">
-                          <Link to={`/ticket/${ticket.ticket_id}`} className="btn btn-sm btn-info me-1 mb-1">
-                            <i className="bi bi-eye"></i> Xem
-                          </Link>
-                          <button className="btn btn-sm btn-secondary me-1 mb-1" onClick={() => handleShowHistory(ticket)}>
-                            <i className="bi bi-clock-history"></i> Lịch sử
-                          </button>
-                          <button
-                            className="btn btn-sm btn-danger mb-1"
-                            onClick={() => handleDeleteTicket(ticket.ticket_id)}
-                          >
-                            <i className="bi bi-trash"></i> Xóa
-                          </button>
-                        </td>
+              <div className="modal-body" style={{ maxHeight: 400, overflowY: 'auto' }}>
+                {history.length > 0 ? (
+                  <table className="table table-bordered table-sm">
+                    <thead className="table-light">
+                      <tr>
+                        <th>Thời gian</th>
+                        <th>Người thay đổi (ID)</th>
+                        <th>Trường thay đổi</th>
+                        <th>Giá trị cũ</th>
+                        <th>Giá trị mới</th>
+                        <th>Lý do</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {history.map(h => (
+                        <tr key={h.history_id || h.created_at}>
+                          <td>{new Date(h.created_at).toLocaleString()}</td>
+                          <td>{h.changed_by}</td>
+                          <td>{h.field_name}</td>
+                          <td>{h.old_value}</td>
+                          <td>{h.new_value}</td>
+                          <td>{h.change_reason}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                ) : (
+                  <div>Chưa có lịch sử thay đổi.</div>
+                )}
+              </div>
+              <div className="modal-footer">
+                <button className="btn btn-secondary" onClick={() => setShowHistory(false)}>Đóng</button>
               </div>
             </div>
           </div>
-          {/* Modal hiển thị lịch sử thay đổi */}
-          {showHistory && (
-            <div className="modal show d-block" tabIndex="-1" style={{ background: 'rgba(0,0,0,0.3)' }}>
-              <div className="modal-dialog modal-lg modal-dialog-centered">
-                <div className="modal-content border-0 shadow">
-                  <div className="modal-header bg-info text-white">
-                    <h5 className="modal-title">
-                      Lịch sử thay đổi Ticket: <span className="badge bg-secondary">{historyTicket?.ticket_number}</span>
-                    </h5>
-                    <button type="button" className="btn-close" onClick={() => setShowHistory(false)}></button>
-                  </div>
-                  <div className="modal-body" style={{ maxHeight: 400, overflowY: 'auto' }}>
-                    {history.length > 0 ? (
-                      <table className="table table-bordered table-sm">
-                        <thead className="table-light">
-                          <tr>
-                            <th>Thời gian</th>
-                            <th>Người thay đổi (ID)</th>
-                            <th>Trường thay đổi</th>
-                            <th>Giá trị cũ</th>
-                            <th>Giá trị mới</th>
-                            <th>Lý do</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {history.map(h => (
-                            <tr key={h.history_id || h.created_at}>
-                              <td>{new Date(h.created_at).toLocaleString()}</td>
-                              <td>{h.changed_by}</td>
-                              <td>{h.field_name}</td>
-                              <td>{h.old_value}</td>
-                              <td>{h.new_value}</td>
-                              <td>{h.change_reason}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    ) : (
-                      <div>Chưa có lịch sử thay đổi.</div>
-                    )}
-                  </div>
-                  <div className="modal-footer">
-                    <button className="btn btn-secondary" onClick={() => setShowHistory(false)}>Đóng</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-        </main>
-      </div>
-    </div>
+        </div>
+      )}
+    </AdminLayout>
   );
 };
 

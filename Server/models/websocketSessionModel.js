@@ -26,7 +26,7 @@ const WebsocketSession = {
   getAllActive: async () => {
     const sql = `
       SELECT ws.*, u.full_name, u.email
-      FROM websocket_sessions ws
+      FROM websocket_sessions ws  
       JOIN users u ON ws.user_id = u.user_id
       WHERE ws.is_active = TRUE
       ORDER BY ws.connected_at DESC

@@ -1,0 +1,204 @@
+:root {
+  --sidebar-width: 260px;
+  --sidebar-width-collapsed: 80px;
+  /* --header-height: 64px; */ /* Xóa biến này */
+  --primary-admin-bg: #f8fafc;
+  --sidebar-bg: #1e293b;
+  --sidebar-text-color: #cbd5e1;
+  --sidebar-hover-bg: #334155;
+  --sidebar-active-bg: #0ea5e9;
+}
+
+.admin-layout {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--primary-admin-bg); /* Thêm màu nền cho toàn bộ layout */
+}
+
+/* --- Sidebar --- */
+.admin-sidebar {
+  width: var(--sidebar-width);
+  background-color: var(--sidebar-bg);
+  color: var(--sidebar-text-color);
+  transition: width 0.3s ease-in-out;
+  display: flex;
+  flex-direction: column;
+  position: fixed; /* Giữ sidebar cố định khi cuộn */
+  top: 0;
+  left: 0;
+  height: 100vh; /* Chiều cao 100% */
+  z-index: 1100; /* Đảm bảo nổi trên mọi thứ */
+  flex-shrink: 0; /* Ngăn không cho sidebar bị co lại */
+}
+
+.sidebar-nav {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+  flex-grow: 1;
+}
+
+.sidebar-nav .nav-link {
+  display: flex;
+  align-items: center;
+  padding: 0.8rem 1.5rem;
+  color: var(--sidebar-text-color);
+  text-decoration: none;
+  margin: 0.25rem 0.75rem;
+  border-radius: 8px;
+  transition: background-color 0.2s, color 0.2s;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.sidebar-nav .nav-link:hover {
+  background-color: var(--sidebar-hover-bg);
+  color: #fff;
+}
+.sidebar-nav .nav-link.active {
+  background-color: var(--sidebar-active-bg);
+  color: #fff;
+  font-weight: 600;
+}
+.sidebar-nav .nav-link i {
+  font-size: 1.2rem;
+  min-width: 30px;
+  text-align: center;
+}
+.sidebar-nav .nav-link .nav-label {
+  margin-left: 0.75rem;
+  transition: opacity 0.3s;
+}
+
+/* --- THÊM STYLE CHO ĐƯỜNG KẺ PHÂN CÁCH --- */
+.sidebar-nav .nav-item-divider {
+  margin-top: auto; /* Đẩy mục này xuống dưới cùng của list */
+  padding-top: 1rem;
+  border-top: 1px solid #334155;
+}
+.sidebar-nav .nav-item-divider .nav-link {
+  color: #94a3b8; /* Màu nhạt hơn cho khác biệt */
+}
+.sidebar-nav .nav-item-divider .nav-link:hover {
+  color: #fff;
+  background-color: var(--sidebar-hover-bg);
+}
+
+
+/* --- CSS MỚI CHO FOOTER CỦA SIDEBAR --- */
+.sidebar-footer {
+  /* margin-top: auto; */ /* Xóa dòng này vì đã có nav-item-divider đẩy xuống */
+  padding: 1rem 0.75rem;
+  /* border-top: 1px solid #334155; */ /* Xóa dòng này */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sidebar-user-profile {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.sidebar-user-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.sidebar-user-details {
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-user-name {
+  font-weight: 600;
+  color: #fff;
+  font-size: 0.9rem;
+}
+
+.sidebar-user-role {
+  font-size: 0.75rem;
+  color: var(--sidebar-text-color);
+}
+
+.sidebar-footer .sidebar-toggle-btn {
+  background: none;
+  border: none;
+  color: var(--sidebar-text-color);
+  font-size: 1.5rem;
+  cursor: pointer;
+  transition: color 0.2s;
+  padding: 0.25rem;
+}
+.sidebar-footer .sidebar-toggle-btn:hover {
+  color: #fff;
+}
+/* --- KẾT THÚC CSS MỚI --- */
+
+
+/* --- Collapsed State --- */
+.admin-sidebar.collapsed {
+  width: var(--sidebar-width-collapsed);
+}
+.admin-sidebar.collapsed .sidebar-brand-text,
+.admin-sidebar.collapsed .nav-label,
+.admin-sidebar.collapsed .sidebar-user-details {
+  opacity: 0;
+  width: 0;
+  pointer-events: none; /* Ngăn tương tác với các phần tử đã ẩn */
+}
+.admin-sidebar.collapsed .nav-link {
+  justify-content: center;
+}
+.admin-sidebar.collapsed .sidebar-footer {
+  justify-content: center; /* Căn giữa nút toggle khi thu gọn */
+}
+
+/* --- Thêm CSS để ẩn toàn bộ profile khi thu gọn --- */
+.admin-sidebar.collapsed .sidebar-user-profile {
+  display: none;
+}
+
+/* --- Main Content --- */
+.admin-main-content {
+  flex-grow: 1;
+  margin-left: var(--sidebar-width);
+  transition: margin-left 0.3s ease-in-out;
+  display: flex;
+  flex-direction: column;
+  width: calc(100% - var(--sidebar-width)); /* Thêm chiều rộng tính toán */
+}
+.sidebar-collapsed .admin-main-content {
+  margin-left: var(--sidebar-width-collapsed);
+  width: calc(100% - var(--sidebar-width-collapsed)); /* Thêm chiều rộng tính toán */
+}
+
+
+/* --- Page Content --- */
+.admin-page-content {
+  padding: 2rem;
+  flex-grow: 1;
+}
+
+/* Responsive */
+@media (max-width: 767.98px) {
+  .admin-sidebar {
+    width: 0;
+    overflow: hidden;
+    padding: 0; /* Loại bỏ padding khi ẩn */
+  }
+  .admin-main-content,
+  .sidebar-collapsed .admin-main-content {
+    margin-left: 0;
+    width: 100%; /* Chiếm toàn bộ chiều rộng trên mobile */
+  }
+  .admin-sidebar.collapsed {
+    width: 0;
+  }
+  /* Logic cho mobile sẽ cần một nút toggle khác, tạm thời ẩn hoàn toàn */
+}
